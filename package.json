@@ -1,0 +1,25 @@
+{
+  "name": "regularshow-api",
+  "version": "1.0.0",
+  "description": "Serverless API for Regular Show characters, episodes and locations using Lambda and DynamoDB",
+  "main": "src/infrastructure/lambda/handler.ts",
+  "scripts": {
+    "remove": "serverless remove",
+    "deploy": "serverless deploy --verbose",
+    "local": "AWS_PROFILE=tiago AWS_REGION=us-east-1 sls offline start"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.383.0",
+    "@aws-sdk/lib-dynamodb": "3.383.0",
+    "@aws-sdk/client-s3": "3.383.0",
+    "uuid": "11.1.0"
+  },
+  "devDependencies": {
+    "serverless": "4.14.1",
+    "serverless-esbuild": "1.55.0",
+    "serverless-offline": "14.4.0",
+    "typescript": "5.6.3",
+    "@types/node": "20.11.30"
+  }
+}
