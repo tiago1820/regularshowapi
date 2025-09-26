@@ -15,4 +15,5 @@ export const repoSingleton = {
   // Luego podrás agregar:
   // episodeRepository: new DynamoEpisodeRepository(client, tableName),
   // locationRepository: new DynamoLocationRepository(client, tableName)
+  
 };

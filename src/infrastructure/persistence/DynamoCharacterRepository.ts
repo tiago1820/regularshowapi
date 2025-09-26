@@ -1,7 +1,12 @@
 
 import { CharacterRepository } from "../../application/ports/CharacterRepository";
 import { Character } from "../../domain/entities/Character";
-import { DynamoDBClient, GetItemCommand, PutItemCommand } from "@aws-sdk/client-dynamodb";
+import { 
+  DynamoDBClient, 
+  GetItemCommand, 
+  PutItemCommand, 
+  ScanCommand, 
+} from "@aws-sdk/client-dynamodb";
 import { marshall, unmarshall } from "@aws-sdk/util-dynamodb";
 
 export class DynamoCharacterRepository implements CharacterRepository {
@@ -29,9 +34,37 @@ export class DynamoCharacterRepository implements CharacterRepository {
     );
   }
 
-  async list(): Promise<Character[]> {
-    return []; // implementar luego
-  }
+  async getAll(): Promise<Character[]> {
+    
+  const result = await this.client.send(
+  new ScanCommand({
+    TableName: this.tableName,
+    FilterExpression: "begins_with(PK, :pk)",
+    ExpressionAttributeValues: {
+      ":pk": { S: "CHARACTER#" },
+    },
+  })
+);
+
+
+  if (!result.Items) return [];
+
+  return result.Items.map((item) => {
+    const data = unmarshall(item);
+    return new Character(
+      data.id,
+      data.name,
+      data.species,
+      data.role,
+      data.status,
+      data.locationId,
+      data.episodes,
+      data.image,
+      new Date(data.createdAt)
+    );
+  });
+}
+
 
   async searchByName(name: string): Promise<Character[]> {
     return []; // implementar luego
@@ -44,6 +77,7 @@ export class DynamoCharacterRepository implements CharacterRepository {
       Item: marshall({
         PK: `CHARACTER#${character.id}`,
         SK: "PROFILE",
+        id: character.id,
         name: character.name,
         species: character.species,
         role: character.role,

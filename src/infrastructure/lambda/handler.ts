@@ -2,14 +2,12 @@ import { APIGatewayProxyHandler } from "aws-lambda";
 import { repoSingleton } from "../persistence/repoSingleton";
 import { GetCharacter } from "../../application/use-cases/character/GetCharacter";
 import { AddCharacter } from "../../application/use-cases/character/AddCharacter";
+import { GetAllCharacters } from "../../application/use-cases/character/GetAllCharacters"
 
 export const router: APIGatewayProxyHandler = async (event) => {
   // HTTP API v2
   const path = event.rawPath;
   const method = event.requestContext?.http?.method;
-
-  console.log("RAW PATH:", path);
-  console.log("METHOD:", method);
 
   // GET /character/{id}
   if (path?.startsWith("/character/") && method === "GET") {
@@ -28,6 +26,12 @@ export const router: APIGatewayProxyHandler = async (event) => {
     const character = await new AddCharacter(repoSingleton.characterRepository).execute(input);
 
     return { statusCode: 201, body: JSON.stringify(character) };
+  }
+
+  // GET /characters
+  if (path === "/characters" && method === "GET") {
+    const characters = await new GetAllCharacters(repoSingleton.characterRepository).execute();
+    return { statusCode: 200, body: JSON.stringify(characters) };
   }
 
   // Si no coincide con nada
